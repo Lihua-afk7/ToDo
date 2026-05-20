@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tasks</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=DM+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg:       #080f08;
+      --card:     #0e160e;
+      --border:   #1e2e1e;
+      --green:    #b8d4b0;   /* washed light green */
+      --green2:   #d4e8cc;   /* lighter accent */
+      --green3:   #3a5c3a;   /* muted deep green for active elements */
+      --text:     #c8dcc0;
+      --muted:    #4a6448;
+      --del:      #7a4040;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 52px 16px;
+      font-family: 'DM Mono', monospace;
+      color: var(--text);
+    }
+
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 36px 30px 28px;
+      box-shadow: 0 32px 80px rgba(0,0,0,0.7), inset 0 1px 0 rgba(184,212,176,0.05);
+    }
+
+    /* Header */
+    .eyebrow {
+      font-size: 10px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--green);
+      margin-bottom: 6px;
+      opacity: 0.7;
+    }
+    h1 {
+      font-family: 'IM Fell English', serif;
+      font-size: 42px;
+      color: var(--green2);
+      letter-spacing: 0.03em;
+      line-height: 1;
+      margin-bottom: 28px;
+    }
+
+    /* Progress */
+    .progress-wrap { margin-bottom: 24px; }
+    .progress-bar {
+      height: 2px;
+      background: var(--border);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 7px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green3), var(--green));
+      border-radius: 99px;
+      transition: width 0.4s ease;
+    }
+    .progress-label {
+      font-size: 10px;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* Input */
+    form.add-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    form.add-form input {
+      flex: 1;
+      background: #080f08;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 15px;
+      color: var(--text);
+      font-family: 'DM Mono', monospace;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    form.add-form input:focus { border-color: var(--green3); }
+    form.add-form input::placeholder { color: var(--muted); }
+    form.add-form button {
+      width: 46px;
+      height: 46px;
+      background: var(--green3);
+      border: none;
+      border-radius: 9px;
+      color: var(--green2);
+      font-size: 22px;
+      cursor: pointer;
+      transition: background 0.2s;
+      flex-shrink: 0;
+    }
+    form.add-form button:hover { background: #4a7a4a; }
+
+    /* Filters */
+    .filters {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .filters a {
+      text-decoration: none;
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      padding: 5px 14px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      transition: all 0.15s;
+    }
+    .filters a.active {
+      background: var(--green3);
+      border-color: var(--green3);
+      color: var(--green2);
+    }
+    .filters a.clear {
+      margin-left: auto;
+      color: var(--del);
+      border-color: transparent;
+    }
+    .filters a.clear:hover { border-color: var(--del); }
+
+    /* Task list */
+    ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      font-style: italic;
+      padding: 28px 0;
+    }
+
+    li.task {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #080f08;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 13px 14px;
+      transition: opacity 0.2s;
+    }
+    li.task.done { opacity: 0.4; }
+
+    /* Checkbox */
+    .check-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid var(--green3);
+      background: transparent;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-decoration: none;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .check-btn.checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+    .check-btn svg { display: block; }
+
+    .task-text {
+      flex: 1;
+      font-size: 14px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .del-btn {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 20px;
+      line-height: 1;
+      opacity: 0.5;
+      transition: color 0.15s, opacity 0.15s;
+      flex-shrink: 0;
+    }
+    .del-btn:hover { color: var(--del); opacity: 1; }
+
+    /* Footer */
+    .footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+<div class="card">
+
+  <div class="eyebrow">Today's Focus</div>
+  <h1>Tasks</h1>
+
+  <!-- Progress -->
+  <div class="progress-wrap">
+    <div class="progress-bar">
+      <div class="progress-fill" style="width: {{ progress }}%"></div>
+    </div>
+    <span class="progress-label">{{ progress }}% complete</span>
+  </div>
+
+  <!-- Add task -->
+  <form class="add-form" method="POST" action="/add">
+    <input type="text" name="text" placeholder="Add a task…" autocomplete="off" autofocus />
+    <button type="submit">+</button>
+  </form>
+
+  <!-- Filters -->
+  <div class="filters">
+    <a href="/?filter=all"    class="{{ 'active' if filter == 'all' }}">All</a>
+    <a href="/?filter=active" class="{{ 'active' if filter == 'active' }}">Active</a>
+    <a href="/?filter=done"   class="{{ 'active' if filter == 'done' }}">Done</a>
+    {% if done_count > 0 %}
+    <a href="/clear-done" class="clear">Clear done</a>
+    {% endif %}
+  </div>
+
+  <!-- Task list -->
+  <ul>
+    {% if tasks %}
+      {% for task in tasks %}
+      <li class="task {{ 'done' if task.done }}">
+
+        <a href="/toggle/{{ task.id }}" class="check-btn {{ 'checked' if task.done }}">
+          {% if task.done %}
+          <svg width="12" height="10" viewBox="0 0 12 10">
+            <path d="M1 5l3.5 3.5L11 1" stroke="#0e160e" stroke-width="2.2"
+                  fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          {% endif %}
+        </a>
+
+        <span class="task-text">{{ task.text }}</span>
+
+        <a href="/delete/{{ task.id }}" class="del-btn" title="Delete">×</a>
+      </li>
+      {% endfor %}
+    {% else %}
+      <p class="empty">Nothing here yet.</p>
+    {% endif %}
+  </ul>
+
+  <div class="footer">
+    {{ total - done_count }} task{{ 's' if (total - done_count) != 1 }} remaining
+  </div>
+
+</div>
+</body>
+</html>
